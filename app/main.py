@@ -65,14 +65,12 @@ def extract_landmarks(hand_landmarks):
 # ==========================================
 
 def correct_hand_side(handedness):
-
-    if handedness == "Left":
-        return "Right"
-
-    if handedness == "Right":
-        return "Left"
-
-    return "Unknown"
+    """
+    MediaPipe handedness assumes a mirrored selfie image.
+    The camera frame is flipped before detection, so its label
+    already matches the displayed left/right hand.
+    """
+    return handedness or "Unknown"
 
 
 # ==========================================
