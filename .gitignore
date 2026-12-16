@@ -1,9 +1,9 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 *.pyo
 
-# Virtual environments
+# Virtual environment
 .venv/
 venv/
 env/
@@ -12,21 +12,21 @@ env/
 .vscode/
 .idea/
 
-# Tests and caches
+# Testing and cache
 .pytest_cache/
 .mypy_cache/
 .ipynb_checkpoints/
 
-# OS files
+# System
 .DS_Store
 Thumbs.db
 
-# Dataset images are collected locally
+# Dataset (will be prepared separately)
 data/raw/*
 !data/raw/**/
 !data/raw/**/.gitkeep
 
-# Generated data and model artifacts
 data/processed/*
 !data/processed/.gitkeep
-models/
+
+/Hand-Gesture-Recognition/

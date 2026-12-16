@@ -1,38 +1,72 @@
 from pathlib import Path
+
 import cv2
 import numpy as np
-from sklearn.model_selection import train_test_split
-from preprocessing import preprocess_image
-from feature_extraction import extract_features
 
-PROJECT_DIR = Path(__file__).resolve().parent.parent
-DATASET_DIR = PROJECT_DIR / "data" / "raw"
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+from src.config import DATASET_DIR, SUPPORTED_EXTENSIONS
+from src.feature_extraction import extract_features
 
-def load_dataset(test_size=0.2, random_state=42):
-    features, labels = [], []
-    if not DATASET_DIR.exists():
-        raise FileNotFoundError(f"Dataset folder not found: {DATASET_DIR}")
-    class_dirs = sorted(p for p in DATASET_DIR.iterdir() if p.is_dir())
+
+def load_dataset(dataset_dir=DATASET_DIR):
+    """Load image folders and extract features for every image."""
+    dataset_dir = Path(dataset_dir)
+
+    if not dataset_dir.exists():
+        raise FileNotFoundError(
+            f"Dataset directory not found: {dataset_dir}"
+        )
+
+    features = []
+    labels = []
+    file_paths = []
+
+    class_dirs = sorted(
+        folder for folder in dataset_dir.iterdir()
+        if folder.is_dir()
+    )
+
+    if not class_dirs:
+        raise ValueError("No gesture class folders found")
+
     for class_dir in class_dirs:
-        images = [p for p in class_dir.iterdir() if p.suffix.lower() in IMAGE_EXTENSIONS]
-        if len(images) < 5:
-            print(f"Skipping {class_dir.name}: collect at least 5 images, found {len(images)}")
-            continue
-        for image_path in images:
+        image_paths = sorted(
+            path for path in class_dir.rglob("*")
+            if path.is_file()
+            and path.suffix.lower() in SUPPORTED_EXTENSIONS
+        )
+
+        print(f"Loading {class_dir.name}: {len(image_paths)} images")
+
+        for image_path in image_paths:
+            image = cv2.imread(str(image_path))
+
+            if image is None:
+                print(f"Skipping unreadable image: {image_path}")
+                continue
+
             try:
-                image = preprocess_image(image_path)
-                features.append(extract_features(image))
-                labels.append(class_dir.name)
-            except (ValueError, cv2.error) as exc:
-                print(f"Skipping {image_path}: {exc}")
+                vector = extract_features(image)
+            except Exception as error:
+                print(f"Skipping {image_path}: {error}")
+                continue
+
+            features.append(vector)
+            labels.append(class_dir.name)
+            file_paths.append(str(image_path))
+
     if not features:
-        raise ValueError("No usable images found. Collect at least 5 images per gesture class.")
-    unique, counts = np.unique(labels, return_counts=True)
-    if len(unique) < 2:
-        raise ValueError("At least two gesture classes with images are required.")
-    if counts.min() < 5:
-        raise ValueError("Each class needs at least 5 usable images for a stratified train/test split.")
+        raise ValueError("No valid images were loaded")
+
     X = np.asarray(features, dtype=np.float32)
     y = np.asarray(labels)
-    return train_test_split(X, y, test_size=test_size, random_state=random_state, stratify=y)
+
+    print("\nDataset loaded successfully")
+    print(f"Total images: {len(X)}")
+    print(f"Number of classes: {len(set(y))}")
+    print(f"Feature vector size: {X.shape[1]}")
+
+    return X, y, file_paths
+
+
+if __name__ == "__main__":
+    X, y, paths = load_dataset()

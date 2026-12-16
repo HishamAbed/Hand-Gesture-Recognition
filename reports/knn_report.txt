@@ -1,0 +1,21 @@
+              precision    recall  f1-score   support
+
+     call_me       0.96      1.00      0.98        24
+        fist       0.92      1.00      0.96        24
+        five       0.96      0.92      0.94        24
+        four       0.92      0.92      0.92        24
+          ok       1.00      1.00      1.00        24
+         one       1.00      0.96      0.98        24
+   open_palm       1.00      1.00      1.00        24
+       peace       1.00      1.00      1.00        24
+  point_left       1.00      1.00      1.00        24
+        rock       1.00      0.96      0.98        24
+        stop       1.00      1.00      1.00        24
+       three       0.96      1.00      0.98        24
+ thumbs_down       1.00      1.00      1.00        24
+   thumbs_up       1.00      0.96      0.98        24
+         two       1.00      1.00      1.00        24
+
+    accuracy                           0.98       360
+   macro avg       0.98      0.98      0.98       360
+weighted avg       0.98      0.98      0.98       360
