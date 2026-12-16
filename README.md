@@ -1,35 +1,33 @@
 # Hand Gesture Recognition
 
-A computer vision and machine learning project that recognizes hand gestures using a webcam.
-
-## Project Overview
-
-This project detects hand landmarks from a live camera feed and uses a trained machine learning classifier to recognize hand gestures. The application provides a graphical interface for viewing the camera feed and the predicted gesture.
+A real-time hand gesture recognition system built with Python, MediaPipe and machine learning. The desktop application detects hand landmarks from a webcam and classifies gestures using a trained model.
 
 ## Features
 
-- Real-time hand detection using MediaPipe.
-- Hand landmark extraction.
-- Machine learning-based gesture classification.
-- Webcam integration.
-- Graphical user interface built with CustomTkinter.
-- Support for 15 gesture classes.
+- Real-time hand tracking with MediaPipe Tasks.
+- 21 hand landmarks per detected hand.
+- Normalized landmark feature extraction (63 features per hand).
+- Machine-learning gesture classification.
+- Support for up to two hands.
+- Desktop interface built with CustomTkinter.
+- Separate OpenCV webcam demonstration.
+- Dataset preparation, model training and evaluation scripts.
 
-## Gesture Classes
+## Supported Gestures
 
-The dataset contains 15 classes:
+The project defines 15 gesture classes:
 
 `call_me`, `fist`, `five`, `four`, `ok`, `one`, `open_palm`, `peace`, `point_left`, `rock`, `stop`, `three`, `thumbs_down`, `thumbs_up`, and `two`.
 
-The synthetic image dataset contains 120 images per class, for a total of 1,800 images.
+The synthetic image dataset is organized into one folder per gesture class. The landmark-based training workflow uses labeled landmark rows from `data/real/gesture_landmarks.csv`.
 
-## Technologies Used
+## Tech Stack
 
 - Python
 - OpenCV
-- MediaPipe
+- MediaPipe Tasks
 - NumPy
-- Scikit-learn
+- scikit-learn
 - Joblib
 - CustomTkinter
 - Pillow
@@ -40,91 +38,118 @@ The synthetic image dataset contains 120 images per class, for a total of 1,800 
 ```text
 Hand-Gesture-Recognition/
 ├── app/
-│   ├── main.py
-│   ├── gesture_webcam.py
-│   └── webcam.py
+│   ├── main.py                  # Main CustomTkinter desktop application
+│   ├── gesture_webcam.py        # OpenCV webcam recognition demo
+│   └── webcam.py                # MediaPipe hand-tracking demo
 ├── data/
-│   ├── processed/
-│   ├── real/
-│   └── synthetic/
+│   ├── real/                    # Collected landmark data
+│   └── synthetic/               # Gesture image dataset
 ├── docs/
 ├── models/
+│   ├── hand_landmarker.task     # MediaPipe hand-landmark model
+│   └── best_landmark_model.joblib
 ├── notebooks/
 ├── reports/
 ├── scripts/
 ├── src/
 │   ├── config.py
 │   ├── dataset_loader.py
-│   ├── evaluate_gestures.py
 │   ├── feature_extraction.py
 │   ├── hand_landmarks.py
 │   ├── predict.py
 │   └── train_landmark_models.py
 ├── .gitignore
-├── README.md
 └── requirements.txt
 ```
 
-## Installation
+## Setup
 
 1. Clone the repository:
 
-```bash
-git clone https://github.com/HishamAbed/Hand-Gesture-Recognition.git
-cd Hand-Gesture-Recognition
-```
+   ```bash
+   git clone https://github.com/HishamAbed/Hand-Gesture-Recognition.git
+   cd Hand-Gesture-Recognition
+   ```
 
 2. Create and activate a virtual environment:
 
-```bash
-python -m venv .venv
-```
+   ```bash
+   python -m venv .venv
+   ```
 
-Windows PowerShell:
+   Windows PowerShell:
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
 
 3. Install dependencies:
 
-```bash
-python -m pip install -r requirements.txt
-```
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+Run the commands below from the repository root so the project paths resolve correctly.
 
 ## Run the Application
 
-From the project root directory, run:
+Start the main desktop interface:
 
 ```bash
 python -m app.main
 ```
 
-Make sure your webcam is connected and the required model files are available in the `models/` directory.
+Alternative webcam recognition demo:
 
-## Machine Learning Pipeline
+```bash
+python -m app.gesture_webcam
+```
 
-1. Collect or load gesture data.
-2. Detect hands and extract landmarks.
-3. Prepare the extracted features.
-4. Train and evaluate machine learning models.
-5. Load the selected trained model.
-6. Predict gestures from live webcam input.
+Hand-tracking-only demo:
 
-## Models
+```bash
+python -m app.webcam
+```
 
-The application uses:
+A working webcam is required for live camera features.
 
-- `hand_landmarker.task` for hand landmark detection.
-- `best_landmark_model.joblib` for gesture classification.
+## Train the Landmark Classifier
+
+The main desktop application loads the MediaPipe task model and the trained landmark classifier. The landmark training script expects the labeled CSV file at `data/real/gesture_landmarks.csv`.
+
+To train and save the selected classifier:
+
+```bash
+python -m src.train_landmark_models
+```
+
+The script evaluates Random Forest, SVM and KNN models and saves the best model to:
+
+```text
+models/best_landmark_model.joblib
+```
+
+Keep the MediaPipe model at:
+
+```text
+models/hand_landmarker.task
+```
+
+## Recognition Pipeline
+
+1. Capture a frame from the webcam.
+2. Detect the hand and its 21 landmarks using MediaPipe.
+3. Normalize the landmark coordinates relative to the wrist and hand scale.
+4. Pass the 63 extracted features to the trained classifier.
+5. Display the predicted gesture in the application.
 
 ## Notes
 
-- Camera access is required for real-time recognition.
-- Model files must remain in the expected `models/` directory.
-- Run commands from the repository root to ensure Python imports work correctly.
+- The main application expects its model files in the `models/` directory.
+- The landmark training command requires `data/real/gesture_landmarks.csv`; this file is not generated by the training script.
+- The synthetic image dataset and the landmark CSV are different data inputs used by different project workflows.
+- Camera permissions must be enabled for the Python application.
 
-## Project
+## Repository
 
-**GitHub Repository:**  
-https://github.com/HishamAbed/Hand-Gesture-Recognition
+[GitHub: HishamAbed/Hand-Gesture-Recognition](https://github.com/HishamAbed/Hand-Gesture-Recognition)
