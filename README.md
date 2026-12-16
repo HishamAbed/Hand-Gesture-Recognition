@@ -1,35 +1,85 @@
 # Hand Gesture Recognition
 
-A computer-vision project for recognizing hand gestures from image data.
+A computer-vision project that classifies hand gestures from images using Histogram of Oriented Gradients (HOG) features and a Random Forest classifier.
 
-## Repository structure
+## Requirements
 
-- `app/` — application entry point and interface.
-- `src/` — data preparation, feature extraction, model training, prediction, and evaluation modules.
-- `data/raw/` — input images organized into one folder per gesture class.
-- `data/processed/` — generated datasets and intermediate outputs.
+- Python 3.9 or newer
+- A webcam for image collection and live prediction
 
-## Dataset format
+## Setup
 
-Place images for each gesture in its own folder under `data/raw/`. The folder name is used as the class label. For example:
+From the repository root:
 
-```text
-data/raw/
-  open_palm/
-  fist/
-  thumbs_up/
+```bash
+python -m venv .venv
 ```
 
-Add representative images for every gesture you want the model to recognize. Classes without training images cannot be learned.
+Activate the environment:
 
-## Workflow
+**Windows PowerShell**
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-1. Collect and organize labeled gesture images.
-2. Preprocess images and extract features.
-3. Train a classifier using the training split.
-4. Evaluate it on held-out data.
-5. Run prediction on new images or a live camera feed.
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
 
-## Status
+Install dependencies:
 
-The repository is being prepared for a reproducible end-to-end workflow. Training, evaluation, prediction, and the application entry point must be implemented and tested against a multi-class dataset before the project can be considered runnable. No accuracy or supported gesture count is claimed until measured through evaluation.
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## Collect gesture images
+
+Run:
+
+```bash
+python src/collect_dataset.py
+```
+
+Enter a class name such as `open_palm`, `fist`, or `thumbs_up`. Press **SPACE** to save an image and **Q** to finish. Repeat for every gesture class.
+
+Collect at least 5 images per class to make a training split possible; substantially more varied images are recommended. Vary hand position, distance, lighting, and background. The class folder is created automatically under `data/raw/`.
+
+## Train and evaluate
+
+From the repository root:
+
+```bash
+python src/train.py
+```
+
+The script extracts HOG features, trains a Random Forest, evaluates it on a held-out test split, and saves:
+
+- `models/hand_gesture_model.joblib`
+- `models/evaluation.json`
+
+## Run live webcam prediction
+
+```bash
+python app/main.py
+```
+
+Press **Q** in the camera window to exit. If the default camera is not available, try:
+
+```bash
+python src/predict.py --camera 1
+```
+
+## Repository layout
+
+- `app/` — application entry point.
+- `src/` — image collection, preprocessing, HOG feature extraction, training, evaluation, and prediction.
+- `data/raw/<gesture_name>/` — labeled source images (not committed to Git).
+- `models/` — generated trained model and evaluation report (not committed to Git).
+
+## Important notes
+
+- The model can only recognize gesture classes for which you collect training images.
+- The repository does not include a ready-trained model or a complete multi-class image dataset. Collect the data and train the model before starting webcam prediction.
+- Accuracy depends on the quality, quantity, and variety of the collected images. Use the generated evaluation report rather than assuming a target accuracy.
